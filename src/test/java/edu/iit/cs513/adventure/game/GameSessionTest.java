@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class GameSessionTest {
+    // Checks that a successful command returns APPLIED and the resulting player position and turn.
     @Test
     void appliedMoveReturnsTheResultingSnapshot() {
         GameSession session = new GameSession(GameSessionTest::openGame);
@@ -25,6 +26,7 @@ class GameSessionTest {
         assertEquals(session.snapshot(), result.snapshot());
     }
 
+    // Checks that a blocked command returns BLOCKED with the original snapshot.
     @Test
     void blockedMoveHasADistinctStatusAndLeavesTheSnapshotUnchanged() {
         GameSession session = new GameSession(GameSessionTest::openGame);
@@ -36,6 +38,7 @@ class GameSessionTest {
         assertEquals(before, result.snapshot());
     }
 
+    // Checks that commands after a win return GAME_OVER and that reset allows play again.
     @Test
     void rejectsFurtherCommandsAfterWinning() {
         GameSession session = new GameSession(() -> new Game(new OceanMap(2, 1, Set.of()),
@@ -52,6 +55,7 @@ class GameSessionTest {
         assertEquals(GameState.WON, session.execute(new MoveCommand(Direction.EAST)).snapshot().state());
     }
 
+    // Checks that resetting after a loss restores the initial enemies and turn count.
     @Test
     void resettingALostGameRestoresEnemiesAndClearsTheTurnCount() {
         GameSession session = new GameSession(() -> new Game(new OceanMap(5, 3, Set.of()),
@@ -67,6 +71,7 @@ class GameSessionTest {
         assertEquals(loss, nextLoss);
     }
 
+    // Checks that resetting an active voyage restores its initial playing state.
     @Test
     void resettingAnActiveGameRestoresItsStartingState() {
         GameSession session = new GameSession(GameSessionTest::openGame);
@@ -78,6 +83,7 @@ class GameSessionTest {
         assertEquals(GameState.PLAYING, session.snapshot().state());
     }
 
+    // Checks that resetting a seeded session recreates the same initial layout.
     @Test
     void seededSessionsReplayTheSameInitialLayoutOnReset() {
         GameSession session = new GameSession(513);
@@ -95,6 +101,7 @@ class GameSessionTest {
         assertEquals(initial, new GameSession(513).snapshot());
     }
 
+    // Checks that each reset asks the configured factory for a new game.
     @Test
     void eachResetCreatesTheNextGameFromTheConfiguredFactory() {
         AtomicInteger starts = new AtomicInteger();
@@ -106,6 +113,7 @@ class GameSessionTest {
         assertEquals(new Position(2, 0), session.reset().player());
     }
 
+    // Checks that a failed reset keeps the current game and its progress.
     @Test
     void failedResetPreservesTheCurrentGame() {
         AtomicInteger creations = new AtomicInteger();
@@ -122,6 +130,7 @@ class GameSessionTest {
         assertEquals(before, session.snapshot());
     }
 
+    // Checks that moving or resetting one session does not affect another.
     @Test
     void differentSessionsOwnIndependentGames() {
         GameSession first = new GameSession(GameSessionTest::openGame);
@@ -135,6 +144,7 @@ class GameSessionTest {
         assertEquals(second.snapshot(), first.snapshot());
     }
 
+    // Checks that 80 simultaneous commands produce 80 distinct turns without losing updates.
     @Test
     void concurrentCommandsReturnSeparateCompleteTurnsWithoutLostUpdates() throws Exception {
         GameSession session = new GameSession(() -> new Game(new OceanMap(100, 1, Set.of()),

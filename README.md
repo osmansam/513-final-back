@@ -131,27 +131,16 @@ Production Java sources are under
 
 ### Test file guide
 
-Tests are under `src/test/java/edu/iit/cs513/adventure/`.
+The assignment asks for JUnit tests covering two classes. We test `Ship` and
+`GameSession` in `src/test/java/edu/iit/cs513/adventure/game/`.
 
 | File | Coverage |
 | --- | --- |
-| `AdventureServerTest.java` | Health endpoint, CORS, unknown routes, and methods. |
-| `GameApiTest.java` | HTTP game lifecycle, validation, and response behavior. |
-| `GameIntegrationTest.java` | Full HTTP games, concurrent calls, and server isolation. |
-| `HttpRequestValidationTest.java` | JSON encoding, body size, content length, timeouts, and connections. |
-| `ServerConfigTest.java` | Environment defaults, overrides, and invalid settings. |
-| `game/GameMonsterTest.java` | Monster turns, capture, and terminal outcomes. |
-| `game/GameOutcomeTest.java` | Win/loss rules, blocked moves, and treasure reachability. |
-| `game/GameSessionTest.java` | Command execution, reset, seeds, and concurrent sessions. |
-| `game/GameSnapshotTest.java` | Snapshot content, stability, and immutable collections. |
-| `game/GameTest.java` | Generated layouts, observers, seeds, and spawn validity. |
-| `game/MoveCommandTest.java` | Command movement and terminal/blocked behavior. |
-| `game/OceanMapTest.java` | Map dimensions, bounds, and immutable terrain. |
-| `game/PirateFactoryTest.java` | Factory products and safe pirate behavior. |
-| `game/PirateShipTest.java` | Observer movement, collisions, and blocked paths. |
-| `game/PirateStrategyTest.java` | Shortest-path pursuit and interceptor edge cases. |
-| `game/SeaMonsterTest.java` | Patrol bounds, obstacles, and trapped monsters. |
-| `game/ShipTest.java` | Player movement, bounds, and observer notifications. |
+| `ShipTest.java` | Four movement directions, map edges, islands, invalid starts, and observer notifications. |
+| `GameSessionTest.java` | Command results, game-over behavior, resets, seeded games, independent sessions, and concurrent commands. |
+
+There are 15 test methods and 23 test runs because the parameterized ship tests
+run with several inputs. Each test has a short comment explaining what it checks.
 
 ## Packages and build
 
