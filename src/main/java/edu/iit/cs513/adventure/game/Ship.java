@@ -21,6 +21,11 @@ public final class Ship extends Observable {
         return position;
     }
 
+    /** Restores a saved turn without publishing another move to the pirates. */
+    void restorePosition(Position position) {
+        this.position = position;
+    }
+
     /** Returns false for a blocked move; blocked moves do not advance the enemies. */
     public boolean move(Direction direction) {
         Position destination = Objects.requireNonNull(direction).moveFrom(position);

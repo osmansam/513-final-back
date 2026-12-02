@@ -28,6 +28,17 @@ public final class SeaMonster {
         return area;
     }
 
+    record TurnState(Position position, int heading) { }
+
+    TurnState saveTurnState() {
+        return new TurnState(position, heading);
+    }
+
+    void restoreTurnState(TurnState saved) {
+        position = saved.position();
+        heading = saved.heading();
+    }
+
     public void move() {
         for (int offset = 0; offset < HEADINGS.length; offset++) {
             int nextHeading = (heading + offset) % HEADINGS.length;

@@ -33,6 +33,17 @@ public class PirateShip implements Observer {
         return PirateType.STANDARD;
     }
 
+    record TurnState(Position position, Position previousTarget) { }
+
+    TurnState saveTurnState() {
+        return new TurnState(position, previousTarget);
+    }
+
+    void restoreTurnState(TurnState saved) {
+        position = saved.position();
+        previousTarget = saved.previousTarget();
+    }
+
     @Override
     public void update(Observable source, Object location) {
         if (source instanceof Ship && location instanceof Position target) {

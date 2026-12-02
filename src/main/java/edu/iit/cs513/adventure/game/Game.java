@@ -16,7 +16,7 @@ public final class Game {
     private static final int DEFAULT_HEIGHT = 20;
     private static final int ISLAND_COUNT = 40;
     private static final List<PirateShipFactory> PIRATE_FACTORIES =
-            List.of(new HunterPirateFactory(), new InterceptorPirateFactory());
+            List.of(new HunterPirateFactory(), new InterceptorPirateFactory(), new GreedyPirateFactory());
     private static final int MONSTER_COUNT = 2;
 
     private final OceanMap oceanMap;
@@ -164,6 +164,10 @@ public final class Game {
 
     /** Captures values in stable order; session callers hold the lock while this view is built. */
     public GameSnapshot snapshot() {
+        return snapshot(List.of());
+    }
+
+    GameSnapshot snapshot(List<MoveHistory> history) {
         List<Position> islands = oceanMap.getIslands().stream()
                 .sorted(Comparator.comparingInt(Position::y).thenComparingInt(Position::x)).toList();
         List<PirateSnapshot> pirateViews = new ArrayList<>();
@@ -177,7 +181,28 @@ public final class Game {
             monsterViews.add(new MonsterSnapshot("monster-" + (index + 1), monster.getPosition(), monster.getArea()));
         }
         return new GameSnapshot(oceanMap.getWidth(), oceanMap.getHeight(), islands, player.getPosition(),
-                treasurePosition, pirateViews, monsterViews, state, turnCount);
+                treasurePosition, pirateViews, monsterViews, state, turnCount, history);
+    }
+
+    /** Includes strategy memory and patrol headings so an undone turn can be replayed exactly. */
+    record TurnState(Position playerPosition, List<PirateShip.TurnState> pirates,
+                     List<SeaMonster.TurnState> monsters, GameState state, int turnCount) { }
+
+    TurnState saveTurnState() {
+        return new TurnState(player.getPosition(), pirates.stream().map(PirateShip::saveTurnState).toList(),
+                monsters.stream().map(SeaMonster::saveTurnState).toList(), state, turnCount);
+    }
+
+    void restoreTurnState(TurnState saved) {
+        player.restorePosition(saved.playerPosition());
+        for (int index = 0; index < pirates.size(); index++) {
+            pirates.get(index).restoreTurnState(saved.pirates().get(index));
+        }
+        for (int index = 0; index < monsters.size(); index++) {
+            monsters.get(index).restoreTurnState(saved.monsters().get(index));
+        }
+        state = saved.state();
+        turnCount = saved.turnCount();
     }
 
     public boolean move(Direction direction) {

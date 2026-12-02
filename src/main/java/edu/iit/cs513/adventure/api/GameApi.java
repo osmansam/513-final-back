@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public final class GameApi {
     private static final String CREATE_METHODS = "POST, OPTIONS";
     private static final String GAME_METHODS = "GET, DELETE, OPTIONS";
-    private static final Pattern GAME_PATH = Pattern.compile("/api/games/([^/]+)(?:/(moves|reset))?");
+    private static final Pattern GAME_PATH = Pattern.compile("/api/games/([^/]+)(?:/(moves|reset|undo))?");
     private final GameService games = new GameService();
 
     public Response serve(IHTTPSession request) {
@@ -50,6 +50,9 @@ public final class GameApi {
                             games.move(id, JsonRequest.direction(JsonRequest.read(request, false))));
                 }
                 JsonRequest.allowOnly(JsonRequest.read(request, true), Set.of());
+                if ("undo".equals(action)) {
+                    yield ApiResponses.json(Response.Status.OK, games.undo(id));
+                }
                 yield ApiResponses.json(Response.Status.OK, games.reset(id));
             }
             case OPTIONS -> ApiResponses.preflight(CREATE_METHODS);

@@ -4,5 +4,7 @@ package edu.iit.cs513.adventure.game;
 public enum ActionStatus {
     APPLIED,
     BLOCKED,
-    GAME_OVER
+    GAME_OVER,
+    UNDONE,
+    NO_HISTORY
 }

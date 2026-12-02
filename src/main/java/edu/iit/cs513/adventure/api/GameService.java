@@ -32,6 +32,10 @@ public final class GameService {
         return new GameView(id, require(id).reset());
     }
 
+    public ActionResult undo(String id) {
+        return require(id).undo();
+    }
+
     public void delete(String id) {
         if (games.remove(id) == null) {
             throw new NoSuchElementException("Game not found");
