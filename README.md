@@ -10,7 +10,7 @@ From this directory:
 ```powershell
 mvn test
 mvn package
-java -jar target\columbus-adventure-backend.jar
+java -jar target/columbus-adventure-backend.jar
 ```
 
 The server listens on `http://127.0.0.1:8080` by default. In VS Code, open
@@ -19,24 +19,24 @@ The server listens on `http://127.0.0.1:8080` by default. In VS Code, open
 
 Optional environment variables:
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `HOST` | `127.0.0.1` | Server bind address. |
-| `PORT` | `8080` | Server port, from 1 to 65535. |
+| Variable          | Default                 | Description                      |
+| ----------------- | ----------------------- | -------------------------------- |
+| `HOST`            | `127.0.0.1`             | Server bind address.             |
+| `PORT`            | `8080`                  | Server port, from 1 to 65535.    |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | Allowed browser origin for CORS. |
 
 Game sessions are in memory and are cleared when the backend stops.
 
 ## HTTP API
 
-| Method and path | Request | Result |
-| --- | --- | --- |
-| `GET /api/health` | None | Backend status. |
-| `POST /api/games` | Optional `{"seed": 123}` | Creates a game and returns its ID and snapshot. |
-| `GET /api/games/{id}` | None | Current game snapshot. |
-| `POST /api/games/{id}/moves` | `{"direction":"NORTH"}` | Move result and updated snapshot. Direction can be `NORTH`, `EAST`, `SOUTH`, or `WEST`. |
-| `POST /api/games/{id}/reset` | Empty JSON object or empty body | Recreates the game using its original seed, if any. |
-| `DELETE /api/games/{id}` | None | Deletes the game session. |
+| Method and path              | Request                         | Result                                                                                  |
+| ---------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET /api/health`            | None                            | Backend status.                                                                         |
+| `POST /api/games`            | Optional `{"seed": 123}`        | Creates a game and returns its ID and snapshot.                                         |
+| `GET /api/games/{id}`        | None                            | Current game snapshot.                                                                  |
+| `POST /api/games/{id}/moves` | `{"direction":"NORTH"}`         | Move result and updated snapshot. Direction can be `NORTH`, `EAST`, `SOUTH`, or `WEST`. |
+| `POST /api/games/{id}/reset` | Empty JSON object or empty body | Recreates the game using its original seed, if any.                                     |
+| `DELETE /api/games/{id}`     | None                            | Deletes the game session.                                                               |
 
 Invalid JSON, directions, fields, and oversized request bodies receive explicit
 HTTP errors. A blocked move does not advance the turn.
@@ -77,66 +77,66 @@ arrival at the treasure wins. Terminal games reject further moves.
 Production Java sources are under
 `src/main/java/edu/iit/cs513/adventure/`.
 
-| Project file | Responsibility |
-| --- | --- |
-| `pom.xml` | Java version, dependencies, test/build plugins, and executable JAR configuration. |
-| `.gitignore` | Excludes Maven build output and IDE-specific files. |
+| Project file | Responsibility                                                                    |
+| ------------ | --------------------------------------------------------------------------------- |
+| `pom.xml`    | Java version, dependencies, test/build plugins, and executable JAR configuration. |
+| `.gitignore` | Excludes Maven build output and IDE-specific files.                               |
 
 ### Server and API
 
-| File | Responsibility |
-| --- | --- |
-| `Application.java` | Application entry point; starts the configured server. |
-| `AdventureServer.java` | NanoHTTPD server, health check, CORS, and HTTP error boundary. |
-| `ServerConfig.java` | Reads and validates host, port, and frontend origin. |
-| `api/ApiException.java` | Expected API error and HTTP status. |
-| `api/ApiResponses.java` | JSON, error, preflight, and method response helpers. |
-| `api/GameApi.java` | HTTP route and method dispatch. |
-| `api/GameService.java` | In-memory game collection and lifecycle operations. |
-| `api/GameView.java` | Game ID and snapshot response record. |
-| `api/JsonRequest.java` | Bounded JSON parsing and request validation. |
+| File                    | Responsibility                                                 |
+| ----------------------- | -------------------------------------------------------------- |
+| `Application.java`      | Application entry point; starts the configured server.         |
+| `AdventureServer.java`  | NanoHTTPD server, health check, CORS, and HTTP error boundary. |
+| `ServerConfig.java`     | Reads and validates host, port, and frontend origin.           |
+| `api/ApiException.java` | Expected API error and HTTP status.                            |
+| `api/ApiResponses.java` | JSON, error, preflight, and method response helpers.           |
+| `api/GameApi.java`      | HTTP route and method dispatch.                                |
+| `api/GameService.java`  | In-memory game collection and lifecycle operations.            |
+| `api/GameView.java`     | Game ID and snapshot response record.                          |
+| `api/JsonRequest.java`  | Bounded JSON parsing and request validation.                   |
 
 ### Game model (`game/`)
 
-| File | Responsibility |
-| --- | --- |
-| `ActionResult.java` | Move status and resulting snapshot. |
-| `ActionStatus.java` | Applied, blocked, or game-over status. |
-| `Direction.java` | Cardinal movement directions. |
-| `Game.java` | Game state, map generation, entities, turns, and outcomes. |
-| `GameCommand.java` | Interface for actions executed against a game. |
-| `GameSession.java` | Synchronized game lifecycle, command execution, and reset. |
-| `GameSnapshot.java` | Immutable API snapshot of map and game state. |
-| `GameState.java` | Playing, won, and lost state behavior. |
-| `GreedyChaseStrategy.java` | Larger-axis chase with a fallback step. |
-| `HunterPirateFactory.java` | Creates hunter pirate ships. |
-| `HunterPirateShip.java` | Pirate variant using shortest-path pursuit. |
-| `InterceptorPirateFactory.java` | Creates interceptor pirate ships. |
-| `InterceptorPirateShip.java` | Pirate variant using interception. |
-| `InterceptStrategy.java` | Predicts the player's recent travel direction. |
-| `MonsterSnapshot.java` | Immutable monster API data. |
-| `MonsterSpawn.java` | Initial monster position and roaming bounds. |
-| `MoveCommand.java` | Command representing one move direction. |
-| `OceanMap.java` | Immutable grid, island terrain, reachability, and pathfinding. |
-| `PirateMovementStrategy.java` | Pirate movement strategy interface. |
-| `PirateShip.java` | Observer pirate and strategy delegator. |
-| `PirateShipFactory.java` | Abstract pirate factory-method creator. |
-| `PirateSnapshot.java` | Immutable pirate API data. |
-| `PirateType.java` | Pirate type values. |
-| `Position.java` | Immutable grid coordinate. |
-| `RoamingArea.java` | Inclusive monster patrol bounds. |
-| `SeaMonster.java` | Monster patrol movement and bounds enforcement. |
-| `Ship.java` | Player ship movement and observer notifications. |
-| `ShortestPathChaseStrategy.java` | Shortest navigable route pursuit. |
+| File                             | Responsibility                                                 |
+| -------------------------------- | -------------------------------------------------------------- |
+| `ActionResult.java`              | Move status and resulting snapshot.                            |
+| `ActionStatus.java`              | Applied, blocked, or game-over status.                         |
+| `Direction.java`                 | Cardinal movement directions.                                  |
+| `Game.java`                      | Game state, map generation, entities, turns, and outcomes.     |
+| `GameCommand.java`               | Interface for actions executed against a game.                 |
+| `GameSession.java`               | Synchronized game lifecycle, command execution, and reset.     |
+| `GameSnapshot.java`              | Immutable API snapshot of map and game state.                  |
+| `GameState.java`                 | Playing, won, and lost state behavior.                         |
+| `GreedyChaseStrategy.java`       | Larger-axis chase with a fallback step.                        |
+| `HunterPirateFactory.java`       | Creates hunter pirate ships.                                   |
+| `HunterPirateShip.java`          | Pirate variant using shortest-path pursuit.                    |
+| `InterceptorPirateFactory.java`  | Creates interceptor pirate ships.                              |
+| `InterceptorPirateShip.java`     | Pirate variant using interception.                             |
+| `InterceptStrategy.java`         | Predicts the player's recent travel direction.                 |
+| `MonsterSnapshot.java`           | Immutable monster API data.                                    |
+| `MonsterSpawn.java`              | Initial monster position and roaming bounds.                   |
+| `MoveCommand.java`               | Command representing one move direction.                       |
+| `OceanMap.java`                  | Immutable grid, island terrain, reachability, and pathfinding. |
+| `PirateMovementStrategy.java`    | Pirate movement strategy interface.                            |
+| `PirateShip.java`                | Observer pirate and strategy delegator.                        |
+| `PirateShipFactory.java`         | Abstract pirate factory-method creator.                        |
+| `PirateSnapshot.java`            | Immutable pirate API data.                                     |
+| `PirateType.java`                | Pirate type values.                                            |
+| `Position.java`                  | Immutable grid coordinate.                                     |
+| `RoamingArea.java`               | Inclusive monster patrol bounds.                               |
+| `SeaMonster.java`                | Monster patrol movement and bounds enforcement.                |
+| `Ship.java`                      | Player ship movement and observer notifications.               |
+| `ShortestPathChaseStrategy.java` | Shortest navigable route pursuit.                              |
 
 ### Test file guide
 
 The assignment asks for JUnit tests covering two classes. We test `Ship` and
 `GameSession` in `src/test/java/edu/iit/cs513/adventure/game/`.
 
-| File | Coverage |
-| --- | --- |
-| `ShipTest.java` | Four movement directions, map edges, islands, invalid starts, and observer notifications. |
+| File                   | Coverage                                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| `ShipTest.java`        | Four movement directions, map edges, islands, invalid starts, and observer notifications.                 |
 | `GameSessionTest.java` | Command results, game-over behavior, resets, seeded games, independent sessions, and concurrent commands. |
 
 There are 15 test methods and 23 test runs because the parameterized ship tests
@@ -146,11 +146,11 @@ run with several inputs. Each test has a short comment explaining what it checks
 
 Declared in `pom.xml`:
 
-| Dependency | Version | Scope and purpose |
-| --- | --- | --- |
-| `org.nanohttpd:nanohttpd` | 2.3.1 | Runtime HTTP server. |
-| `com.google.code.gson:gson` | 2.15.0 | Runtime JSON serialization. |
-| `org.junit.jupiter:junit-jupiter` | 5.13.4 | Test scope. |
+| Dependency                        | Version | Scope and purpose           |
+| --------------------------------- | ------- | --------------------------- |
+| `org.nanohttpd:nanohttpd`         | 2.3.1   | Runtime HTTP server.        |
+| `com.google.code.gson:gson`       | 2.15.0  | Runtime JSON serialization. |
+| `org.junit.jupiter:junit-jupiter` | 5.13.4  | Test scope.                 |
 
 Maven Compiler Plugin 3.14.1 targets Java 21, Surefire 3.5.4 runs JUnit tests,
 and Shade 3.6.1 creates the executable JAR.
